@@ -1,9 +1,15 @@
-#Requires -RunAsAdministrator
 #Requires -PSEdition Core
 
 param(
     [switch]$NoLoop
 )
+
+if (!([Security.Principal.WindowsPrincipal] [Security.Principal.WindowsIdentity]::GetCurrent()).IsInRole([Security.Principal.WindowsBuiltInRole]::Administrator)) {
+    $arguments = @('-NoProfile', '-File', "`"$PSCommandPath`"")
+    if ($NoLoop) { $arguments += '-NoLoop' }
+    Start-Process -FilePath (Get-Process -Id $PID).Path -Verb RunAs -ArgumentList $arguments
+    exit
+}
 
 if (!($env:Path -like "*$PSScriptRoot*")) {
     $env:Path += ";$PSScriptRoot"
